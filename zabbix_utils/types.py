@@ -181,12 +181,11 @@ class TrapperResponse():
         )
 
         info = response.get('info')
-        if not info:
+        match = pattern.search(info) if isinstance(info, str) else None
+        if match is None:
             raise ProcessingError(f"Received unexpected response: {response}")
 
-        res = pattern.search(info).groupdict()
-
-        return res
+        return match.groupdict()
 
     def add(self, response: dict, chunk: Union[int, None] = None):
         """Add and merge response data from Zabbix.

@@ -42,6 +42,21 @@ ZABBIX_CONFIG = common.ZABBIX_CONFIG
 class TestSender(unittest.TestCase):
     """Test cases for Sender object"""
 
+    def test_invalid_chunk_response(self):
+        """Malformed chunk summaries leave the preceding counters intact."""
+        summary = 'processed: 2; failed: 1; total: 3; seconds spent: 0.001'
+        response = TrapperResponse().add({'info': summary})
+        before = repr(response)
+
+        for info in ('processed: 2; failed: 1', 'unexpected reply', {'total': 3}):
+            with self.subTest(info=info):
+                with self.assertRaises(ProcessingError):
+                    response.add({'info': info}, chunk=2)
+                self.assertEqual(repr(response), before)
+
+        response.add({'info': summary}, chunk=2)
+        self.assertEqual(response.total, 6)
+
     def test_init(self):
         """Tests creating of Sender object"""
 
